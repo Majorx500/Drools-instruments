@@ -1,0 +1,649 @@
+package com.sample.instruments
+
+import java.util.Arrays;
+import java.util.List;
+
+// Baza wiedzy do schematu "Which musical instrument should I choose?" (Instrument Flow Chart.jpg).
+//
+// Cała wiedza przedmiotowa jest w tym pliku: treść pytań, odpowiedzi, nazwy instrumentów i napisy okna.
+// Klasa Gui (Java, ten sam pakiet, więc bez importu) dostaje gotowe napisy i tylko rysuje z nich okno.
+
+
+// ---------------------------------------------------------------------------------------------------
+// Słowniki: znacznik używany w regułach + pełna treść pokazywana użytkownikowi
+// ---------------------------------------------------------------------------------------------------
+
+declare enum Question
+    HOW_OLD_ARE_YOU( "How old are you?" ),
+    CHILD_PRODIGY( "Are you really doing this quiz? Impressive! Do your parents want you to be a child prodigy?" ),
+    LOT_OF_PRACTICE_TIME( "Are you prepared to put in a lot of practice time?" ),
+    DRIVE_FAMILY_MAD( "Do you want to drive your family mad?" ),
+    TIME_MONEY_AND_A_VAN( "Do you have unlimited time, lots of money and a van?" ),
+    MUSICAL_ABILITY( "Do you consider yourself to have some musical ability?" ),
+    NERVES_OF_STEEL( "Do you have nerves and an upper lip of steel?" ),
+    COMPOSER( "Fancy yourself as a composer?" ),
+    MOZART_OR_MCCARTNEY( "Are you more Mozart or more McCartney?" ),
+    CENTRE_OF_ATTENTION( "Do you want to be centre of attention?" ),
+    BIG_HOUSE( "Do you have a big house?" ),
+    HATE_NEIGHBOURS( "Do you hate your neighbours?" ),
+    FOLK_MUSIC( "Do you like folk music?" ),
+    RHYTHM_AND_TIMING( "Do you have a good sense of rhythm & timing?" ),
+    PLAY_IN_ORCHESTRA( "Do you want to play in an orchestra?" ),
+    SIT_OR_STAND( "Dost thou wish to sit or stand?" ),
+    LIFTING_HEAVY_WEIGHTS( "Do you enjoy lifting heavy weights?" ),
+    JAZZ_ON_THE_SIDE( "Do you fancy a bit of jazz on the side?" ),
+    SPIT_OR_CONDENSATION( "Do you have an aversion to spit or condensation?" ),
+    BUTT_OF_JOKES( "Do you mind being the butt of people's jokes?" ),
+    WANT_A_CHALLENGE( "Do you want a challenge?" ),
+    FIDDLING_WITH_REEDS( "Do you mind fiddling about with reeds?" ),
+    LOUD_OR_ELEGANT( "Loud and bold or soft and elegant?" ),
+    EIGHTIES_COVER_BAND( "Do you want to moonlight in an 80s cover band?" );
+
+    text : String
+end
+
+// Odpowiedzi do wyboru, w kolejności pytań powyżej.
+declare enum Option
+    AGE_0_TO_5( "0-5" ),
+    AGE_6_TO_12( "6-12" ),
+    AGE_13_OR_MORE( "13+" ),
+
+    PRODIGY_YES( "Yes!" ),
+    HAPPY_JUST_TO_PLAY( "No, I'm happy just to play" ),
+
+    PRACTICE_YES( "Yes" ),
+    GET_PLAYING_QUICKLY( "No, I just want to get playing as quickly as possible" ),
+
+    WOULDNT_I_JUST( "Wouldn't I just" ),
+    NOT_A_BRAT( "I'm not a brat!" ),
+
+    UNLIMITED_TIME( "Unlimited time" ),
+    LOTS_OF_MONEY( "Lots of money" ),
+    A_VAN( "A van" ),
+
+    AMAZING( "Yes, I'm amazing" ),
+    HAVE_SOME( "I have some" ),
+    NOT_AN_IOTA( "Not an iota" ),
+
+    NOT_QUITE( "Not quite" ),
+    SOUNDS_JUST_LIKE_ME( "That sounds just like me" ),
+
+    ROLL_OVER_BEETHOVEN( "Yes, roll over Beethoven" ),
+    NOT_PARTICULARLY( "Not particularly" ),
+
+    MOZART( "Mozart" ),
+    MCCARTNEY( "McCartney" ),
+
+    GONNA_BE_A_STAR( "Yes, I'm gonna be a star" ),
+    TEAM_PLAYER( "Not really, I'm a team player" ),
+
+    LIVE_IN_A_CHURCH( "I live in a church" ),
+    PLENTY_OF_ROOM( "There's plenty of room" ),
+    COMPACT_AND_BIJOU( "It's more compact and bijou" ),
+
+    WITH_A_PASSION( "With a passion" ),
+    QUITE_NICE( "No, they're quite nice" ),
+
+    FLOWERS_IN_MY_HAIR( "I always wear flowers in my hair" ),
+    NOT_A_HIPPY( "I'm not a hippy" ),
+
+    HUMAN_METRONOME( "I'm a human metronome" ),
+    OK_I_GUESS( "It's OK I guess" ),
+
+    TOO_MANY_PEOPLE( "Too many people, too much noise" ),
+    LIFE_LIKE_A_SYMPHONY( "My life is like a symphony!" ),
+    ONLY_IF_BAROQUE( "Only if it's Baroque" ),
+
+    SITTETH( "Sitteth" ),
+    STANDETH( "Standeth" ),
+
+    MISTAKEN_FOR_SUPERMAN( "I'm often mistaken for Superman" ),
+    NOT_A_WIMP_BUT( "I'm not a wimp, but..." ),
+
+    SURE_THING_CAT( "Sure thing, cat!" ),
+    JAZZ_IS_NOISE( "Jazz isn't music, it's noise" ),
+
+    PREFER_STAYING_DRY( "Yuck, I prefer staying dry" ),
+    MUSIC_ABOVE_HYGIENE( "Music above hygiene" ),
+
+    LOVE_A_GOOD_LAUGH( "I love a good laugh" ),
+    TERRIBLY_SENSITIVE( "Goodness no, I'm terribly sensitive" ),
+
+    REAL_CHALLENGE( "Bring it on, give me a real challenge!" ),
+    LIKE_A_CHALLENGE( "I like a challenge" ),
+    LIFE_IS_TOO_SHORT( "Life's too short" ),
+
+    TOO_MUCH_HASSLE( "That sounds like way too much hassle" ),
+    FRUSTRATING_MANUAL_TASKS( "I love frustrating manual tasks" ),
+
+    LOUDER( "Louder!!!" ),
+    ELEGANT_PLEASE( "Elegant, please" ),
+
+    OWN_SOLO( "If I get my own solo" ),
+    DEFINITELY_NOT( "Definitely not" );
+
+    text : String
+end
+
+declare enum Instrument
+    VIOLIN( "Violin" ),
+    PIANO( "Piano" ),
+    RECORDER( "Recorder" ),
+    HARP( "Harp" ),
+    FRENCH_HORN( "French horn" ),
+    COMB_AND_TISSUE_PAPER( "Comb and tissue paper" ),
+    ACOUSTIC_GUITAR( "Acoustic guitar" ),
+    ORGAN( "Organ" ),
+    DIGITAL_PIANO( "Digital piano" ),
+    PERCUSSION( "Percussion" ),
+    TROMBONE( "Trombone" ),
+    LUTE( "Lute" ),
+    HARPSICHORD( "Harpsichord" ),
+    DOUBLE_BASS( "Double bass" ),
+    TUBA( "Tuba" ),
+    VIOLA( "Viola" ),
+    CELLO( "Cello" ),
+    OBOE( "Oboe" ),
+    BASSOON( "Bassoon" ),
+    TRUMPET( "Trumpet" ),
+    FLUTE( "Flute" ),
+    SAXOPHONE( "Saxophone" ),
+    CLARINET( "Clarinet" );
+
+    text : String
+end
+
+// Napisy okna, które nie są ani pytaniem, ani odpowiedzią.
+declare enum Caption
+    WHICH_MUSICAL_INSTRUMENT_SHOULD_I_CHOOSE( "Which musical instrument should I choose?" ),
+    YOU_SHOULD_CHOOSE( "You should choose:" );
+
+    text : String
+end
+
+// Sposób wyboru odpowiedzi: dokładnie jedna (radio button) albo dowolnie wiele (check box).
+declare enum ChoiceType
+    RADIO_BUTTON, CHECK_BOX;
+end
+
+
+// ---------------------------------------------------------------------------------------------------
+// Fakty
+// ---------------------------------------------------------------------------------------------------
+
+// Stan GUI: wszystko, czego potrzeba, żeby zadać jedno pytanie, niezależnie od jego treści.
+declare Dialog
+    question   : Question
+    choiceType : ChoiceType
+    options    : List           // elementy typu Option, w kolejności wyświetlania
+end
+
+// Odpowiedź użytkownika na jedno pytanie. Lista, bo przy check boxach można zaznaczyć kilka opcji albo żadnej.
+declare Answer
+    question : Question
+    chosen   : List             // elementy typu Option
+end
+
+// Wniosek końcowy. Powstaje dopiero w trakcie wnioskowania, w regułach "Recommend: ...".
+declare Recommendation
+    instrument : Instrument
+end
+
+
+// ---------------------------------------------------------------------------------------------------
+// Komunikacja z GUI
+//
+// Reguły "Ask: ..." wstawiają fakt Dialog, a poniższe reguły otwierają dla niego okno. Metody Gui.askOne
+// i Gui.askMany czekają na użytkownika i zwracają listę wybranych opcji - te same obiekty Option, które
+// dostały. Opisy opcji (pole text) zbiera accumulate, więc w akcjach nie ma żadnych pętli ani if-ów.
+// ---------------------------------------------------------------------------------------------------
+
+rule "Show a single choice dialog"
+    when
+        $dialog : Dialog( choiceType == ChoiceType.RADIO_BUTTON, $question : question, $options : options )
+        $labels : List() from accumulate( Option( $text : text ) from $options, collectList( $text ) )
+    then
+        insert( new Answer( $question, Gui.askOne( Caption.WHICH_MUSICAL_INSTRUMENT_SHOULD_I_CHOOSE.getText(),
+                                                   $question.getText(), $labels, $options ) ) );
+        delete( $dialog );
+end
+
+rule "Show a multiple choice dialog"
+    when
+        $dialog : Dialog( choiceType == ChoiceType.CHECK_BOX, $question : question, $options : options )
+        $labels : List() from accumulate( Option( $text : text ) from $options, collectList( $text ) )
+    then
+        insert( new Answer( $question, Gui.askMany( Caption.WHICH_MUSICAL_INSTRUMENT_SHOULD_I_CHOOSE.getText(),
+                                                    $question.getText(), $labels, $options ) ) );
+        delete( $dialog );
+end
+
+rule "Show the recommended instrument"
+    when
+        Recommendation( $instrument : instrument )
+    then
+        Gui.showResult( Caption.WHICH_MUSICAL_INSTRUMENT_SHOULD_I_CHOOSE.getText(),
+                        Caption.YOU_SHOULD_CHOOSE.getText(), $instrument.getText() );
+end
+
+
+// ---------------------------------------------------------------------------------------------------
+// Pytania
+//
+// Każde pytanie pada tylko wtedy, gdy wynika z dotychczasowych odpowiedzi (fakty Answer) i nie zostało
+// jeszcze zadane. Do niektórych pytań prowadzi kilka dróg - wtedy warunki są połączone przez "or".
+// ---------------------------------------------------------------------------------------------------
+
+rule "Ask: How old are you?"
+    when
+        not Answer( question == Question.HOW_OLD_ARE_YOU )
+    then
+        insert( new Dialog( Question.HOW_OLD_ARE_YOU, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.AGE_0_TO_5, Option.AGE_6_TO_12, Option.AGE_13_OR_MORE ) ) );
+end
+
+// --- dzieci: 0-12 lat ---
+
+rule "Ask: Do your parents want you to be a child prodigy?"
+    when
+        Answer( question == Question.HOW_OLD_ARE_YOU, chosen contains Option.AGE_0_TO_5 )
+        not Answer( question == Question.CHILD_PRODIGY )
+    then
+        insert( new Dialog( Question.CHILD_PRODIGY, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.PRODIGY_YES, Option.HAPPY_JUST_TO_PLAY ) ) );
+end
+
+rule "Ask: Are you prepared to put in a lot of practice time?"
+    when
+        ( Answer( question == Question.HOW_OLD_ARE_YOU, chosen contains Option.AGE_6_TO_12 )
+          or
+          Answer( question == Question.CHILD_PRODIGY, chosen contains Option.HAPPY_JUST_TO_PLAY ) )
+        not Answer( question == Question.LOT_OF_PRACTICE_TIME )
+    then
+        insert( new Dialog( Question.LOT_OF_PRACTICE_TIME, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.PRACTICE_YES, Option.GET_PLAYING_QUICKLY ) ) );
+end
+
+rule "Ask: Do you want to drive your family mad?"
+    when
+        Answer( question == Question.LOT_OF_PRACTICE_TIME, chosen contains Option.GET_PLAYING_QUICKLY )
+        not Answer( question == Question.DRIVE_FAMILY_MAD )
+    then
+        insert( new Dialog( Question.DRIVE_FAMILY_MAD, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.WOULDNT_I_JUST, Option.NOT_A_BRAT ) ) );
+end
+
+// --- 13 lat i więcej ---
+
+// Na schemacie odpowiedzi to "YES" / "NOT REALLY", ale pytanie dotyczy trzech osobnych rzeczy,
+// więc użytkownik zaznacza te, które ma (check boxy). "YES" ze schematu = zaznaczone wszystkie trzy.
+rule "Ask: Do you have unlimited time, lots of money and a van?"
+    when
+        Answer( question == Question.HOW_OLD_ARE_YOU, chosen contains Option.AGE_13_OR_MORE )
+        not Answer( question == Question.TIME_MONEY_AND_A_VAN )
+    then
+        insert( new Dialog( Question.TIME_MONEY_AND_A_VAN, ChoiceType.CHECK_BOX,
+                            Arrays.asList( Option.UNLIMITED_TIME, Option.LOTS_OF_MONEY, Option.A_VAN ) ) );
+end
+
+// "NOT REALLY" ze schematu = brakuje przynajmniej jednej z trzech rzeczy.
+rule "Ask: Do you consider yourself to have some musical ability?"
+    when
+        Answer( question == Question.TIME_MONEY_AND_A_VAN,
+                chosen not contains Option.UNLIMITED_TIME
+                || chosen not contains Option.LOTS_OF_MONEY
+                || chosen not contains Option.A_VAN )
+        not Answer( question == Question.MUSICAL_ABILITY )
+    then
+        insert( new Dialog( Question.MUSICAL_ABILITY, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.AMAZING, Option.HAVE_SOME, Option.NOT_AN_IOTA ) ) );
+end
+
+rule "Ask: Do you have nerves and an upper lip of steel?"
+    when
+        Answer( question == Question.MUSICAL_ABILITY, chosen contains Option.AMAZING )
+        not Answer( question == Question.NERVES_OF_STEEL )
+    then
+        insert( new Dialog( Question.NERVES_OF_STEEL, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.NOT_QUITE, Option.SOUNDS_JUST_LIKE_ME ) ) );
+end
+
+rule "Ask: Fancy yourself as a composer?"
+    when
+        Answer( question == Question.MUSICAL_ABILITY, chosen contains Option.HAVE_SOME )
+        not Answer( question == Question.COMPOSER )
+    then
+        insert( new Dialog( Question.COMPOSER, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.ROLL_OVER_BEETHOVEN, Option.NOT_PARTICULARLY ) ) );
+end
+
+rule "Ask: Are you more Mozart or more McCartney?"
+    when
+        Answer( question == Question.COMPOSER, chosen contains Option.ROLL_OVER_BEETHOVEN )
+        not Answer( question == Question.MOZART_OR_MCCARTNEY )
+    then
+        insert( new Dialog( Question.MOZART_OR_MCCARTNEY, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.MOZART, Option.MCCARTNEY ) ) );
+end
+
+rule "Ask: Do you want to be centre of attention?"
+    when
+        Answer( question == Question.COMPOSER, chosen contains Option.NOT_PARTICULARLY )
+        not Answer( question == Question.CENTRE_OF_ATTENTION )
+    then
+        insert( new Dialog( Question.CENTRE_OF_ATTENTION, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.GONNA_BE_A_STAR, Option.TEAM_PLAYER ) ) );
+end
+
+// --- wspólna część schematu: dom, sąsiedzi, orkiestra ---
+
+rule "Ask: Do you have a big house?"
+    when
+        ( Answer( question == Question.DRIVE_FAMILY_MAD, chosen contains Option.NOT_A_BRAT )
+          or
+          Answer( question == Question.CENTRE_OF_ATTENTION, chosen contains Option.TEAM_PLAYER ) )
+        not Answer( question == Question.BIG_HOUSE )
+    then
+        insert( new Dialog( Question.BIG_HOUSE, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.LIVE_IN_A_CHURCH, Option.PLENTY_OF_ROOM, Option.COMPACT_AND_BIJOU ) ) );
+end
+
+rule "Ask: Do you hate your neighbours?"
+    when
+        Answer( question == Question.BIG_HOUSE, chosen contains Option.COMPACT_AND_BIJOU )
+        not Answer( question == Question.HATE_NEIGHBOURS )
+    then
+        insert( new Dialog( Question.HATE_NEIGHBOURS, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.WITH_A_PASSION, Option.QUITE_NICE ) ) );
+end
+
+rule "Ask: Do you like folk music?"
+    when
+        Answer( question == Question.HATE_NEIGHBOURS, chosen contains Option.QUITE_NICE )
+        not Answer( question == Question.FOLK_MUSIC )
+    then
+        insert( new Dialog( Question.FOLK_MUSIC, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.FLOWERS_IN_MY_HAIR, Option.NOT_A_HIPPY ) ) );
+end
+
+rule "Ask: Do you have a good sense of rhythm & timing?"
+    when
+        Answer( question == Question.HATE_NEIGHBOURS, chosen contains Option.WITH_A_PASSION )
+        not Answer( question == Question.RHYTHM_AND_TIMING )
+    then
+        insert( new Dialog( Question.RHYTHM_AND_TIMING, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.HUMAN_METRONOME, Option.OK_I_GUESS ) ) );
+end
+
+rule "Ask: Do you want to play in an orchestra?"
+    when
+        Answer( question == Question.BIG_HOUSE, chosen contains Option.PLENTY_OF_ROOM )
+        not Answer( question == Question.PLAY_IN_ORCHESTRA )
+    then
+        insert( new Dialog( Question.PLAY_IN_ORCHESTRA, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.TOO_MANY_PEOPLE, Option.LIFE_LIKE_A_SYMPHONY, Option.ONLY_IF_BAROQUE ) ) );
+end
+
+rule "Ask: Dost thou wish to sit or stand?"
+    when
+        Answer( question == Question.PLAY_IN_ORCHESTRA, chosen contains Option.ONLY_IF_BAROQUE )
+        not Answer( question == Question.SIT_OR_STAND )
+    then
+        insert( new Dialog( Question.SIT_OR_STAND, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.SITTETH, Option.STANDETH ) ) );
+end
+
+// --- instrumenty orkiestrowe ---
+
+rule "Ask: Do you enjoy lifting heavy weights?"
+    when
+        Answer( question == Question.PLAY_IN_ORCHESTRA, chosen contains Option.LIFE_LIKE_A_SYMPHONY )
+        not Answer( question == Question.LIFTING_HEAVY_WEIGHTS )
+    then
+        insert( new Dialog( Question.LIFTING_HEAVY_WEIGHTS, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.MISTAKEN_FOR_SUPERMAN, Option.NOT_A_WIMP_BUT ) ) );
+end
+
+rule "Ask: Do you fancy a bit of jazz on the side?"
+    when
+        Answer( question == Question.LIFTING_HEAVY_WEIGHTS, chosen contains Option.MISTAKEN_FOR_SUPERMAN )
+        not Answer( question == Question.JAZZ_ON_THE_SIDE )
+    then
+        insert( new Dialog( Question.JAZZ_ON_THE_SIDE, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.SURE_THING_CAT, Option.JAZZ_IS_NOISE ) ) );
+end
+
+rule "Ask: Do you have an aversion to spit or condensation?"
+    when
+        Answer( question == Question.LIFTING_HEAVY_WEIGHTS, chosen contains Option.NOT_A_WIMP_BUT )
+        not Answer( question == Question.SPIT_OR_CONDENSATION )
+    then
+        insert( new Dialog( Question.SPIT_OR_CONDENSATION, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.PREFER_STAYING_DRY, Option.MUSIC_ABOVE_HYGIENE ) ) );
+end
+
+rule "Ask: Do you mind being the butt of people's jokes?"
+    when
+        Answer( question == Question.SPIT_OR_CONDENSATION, chosen contains Option.PREFER_STAYING_DRY )
+        not Answer( question == Question.BUTT_OF_JOKES )
+    then
+        insert( new Dialog( Question.BUTT_OF_JOKES, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.LOVE_A_GOOD_LAUGH, Option.TERRIBLY_SENSITIVE ) ) );
+end
+
+rule "Ask: Do you want a challenge?"
+    when
+        Answer( question == Question.SPIT_OR_CONDENSATION, chosen contains Option.MUSIC_ABOVE_HYGIENE )
+        not Answer( question == Question.WANT_A_CHALLENGE )
+    then
+        insert( new Dialog( Question.WANT_A_CHALLENGE, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.REAL_CHALLENGE, Option.LIKE_A_CHALLENGE, Option.LIFE_IS_TOO_SHORT ) ) );
+end
+
+rule "Ask: Do you mind fiddling about with reeds?"
+    when
+        Answer( question == Question.WANT_A_CHALLENGE, chosen contains Option.LIFE_IS_TOO_SHORT )
+        not Answer( question == Question.FIDDLING_WITH_REEDS )
+    then
+        insert( new Dialog( Question.FIDDLING_WITH_REEDS, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.TOO_MUCH_HASSLE, Option.FRUSTRATING_MANUAL_TASKS ) ) );
+end
+
+rule "Ask: Loud and bold or soft and elegant?"
+    when
+        Answer( question == Question.FIDDLING_WITH_REEDS, chosen contains Option.TOO_MUCH_HASSLE )
+        not Answer( question == Question.LOUD_OR_ELEGANT )
+    then
+        insert( new Dialog( Question.LOUD_OR_ELEGANT, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.LOUDER, Option.ELEGANT_PLEASE ) ) );
+end
+
+rule "Ask: Do you want to moonlight in an 80s cover band?"
+    when
+        Answer( question == Question.FIDDLING_WITH_REEDS, chosen contains Option.FRUSTRATING_MANUAL_TASKS )
+        not Answer( question == Question.EIGHTIES_COVER_BAND )
+    then
+        insert( new Dialog( Question.EIGHTIES_COVER_BAND, ChoiceType.RADIO_BUTTON,
+                            Arrays.asList( Option.OWN_SOLO, Option.DEFINITELY_NOT ) ) );
+end
+
+
+// ---------------------------------------------------------------------------------------------------
+// Wnioski końcowe: jedna reguła na instrument
+// ---------------------------------------------------------------------------------------------------
+
+rule "Recommend: Violin"
+    when
+        Answer( question == Question.CHILD_PRODIGY, chosen contains Option.PRODIGY_YES )
+    then
+        insert( new Recommendation( Instrument.VIOLIN ) );
+end
+
+// Do fortepianu prowadzi na schemacie pięć strzałek.
+rule "Recommend: Piano"
+    when
+        Answer( question == Question.LOT_OF_PRACTICE_TIME, chosen contains Option.PRACTICE_YES )
+        or
+        Answer( question == Question.NERVES_OF_STEEL, chosen contains Option.NOT_QUITE )
+        or
+        Answer( question == Question.MOZART_OR_MCCARTNEY, chosen contains Option.MOZART )
+        or
+        Answer( question == Question.CENTRE_OF_ATTENTION, chosen contains Option.GONNA_BE_A_STAR )
+        or
+        Answer( question == Question.PLAY_IN_ORCHESTRA, chosen contains Option.TOO_MANY_PEOPLE )
+    then
+        insert( new Recommendation( Instrument.PIANO ) );
+end
+
+rule "Recommend: Recorder"
+    when
+        Answer( question == Question.DRIVE_FAMILY_MAD, chosen contains Option.WOULDNT_I_JUST )
+    then
+        insert( new Recommendation( Instrument.RECORDER ) );
+end
+
+// "YES" ze schematu: jest i czas, i pieniądze, i van.
+rule "Recommend: Harp"
+    when
+        Answer( question == Question.TIME_MONEY_AND_A_VAN,
+                chosen contains Option.UNLIMITED_TIME,
+                chosen contains Option.LOTS_OF_MONEY,
+                chosen contains Option.A_VAN )
+    then
+        insert( new Recommendation( Instrument.HARP ) );
+end
+
+rule "Recommend: French horn"
+    when
+        Answer( question == Question.NERVES_OF_STEEL, chosen contains Option.SOUNDS_JUST_LIKE_ME )
+    then
+        insert( new Recommendation( Instrument.FRENCH_HORN ) );
+end
+
+rule "Recommend: Comb and tissue paper"
+    when
+        Answer( question == Question.MUSICAL_ABILITY, chosen contains Option.NOT_AN_IOTA )
+    then
+        insert( new Recommendation( Instrument.COMB_AND_TISSUE_PAPER ) );
+end
+
+rule "Recommend: Acoustic guitar"
+    when
+        Answer( question == Question.MOZART_OR_MCCARTNEY, chosen contains Option.MCCARTNEY )
+        or
+        Answer( question == Question.FOLK_MUSIC, chosen contains Option.FLOWERS_IN_MY_HAIR )
+    then
+        insert( new Recommendation( Instrument.ACOUSTIC_GUITAR ) );
+end
+
+rule "Recommend: Organ"
+    when
+        Answer( question == Question.BIG_HOUSE, chosen contains Option.LIVE_IN_A_CHURCH )
+    then
+        insert( new Recommendation( Instrument.ORGAN ) );
+end
+
+rule "Recommend: Digital piano"
+    when
+        Answer( question == Question.FOLK_MUSIC, chosen contains Option.NOT_A_HIPPY )
+    then
+        insert( new Recommendation( Instrument.DIGITAL_PIANO ) );
+end
+
+rule "Recommend: Percussion"
+    when
+        Answer( question == Question.RHYTHM_AND_TIMING, chosen contains Option.HUMAN_METRONOME )
+    then
+        insert( new Recommendation( Instrument.PERCUSSION ) );
+end
+
+rule "Recommend: Trombone"
+    when
+        Answer( question == Question.RHYTHM_AND_TIMING, chosen contains Option.OK_I_GUESS )
+    then
+        insert( new Recommendation( Instrument.TROMBONE ) );
+end
+
+rule "Recommend: Lute"
+    when
+        Answer( question == Question.SIT_OR_STAND, chosen contains Option.SITTETH )
+    then
+        insert( new Recommendation( Instrument.LUTE ) );
+end
+
+rule "Recommend: Harpsichord"
+    when
+        Answer( question == Question.SIT_OR_STAND, chosen contains Option.STANDETH )
+    then
+        insert( new Recommendation( Instrument.HARPSICHORD ) );
+end
+
+rule "Recommend: Double bass"
+    when
+        Answer( question == Question.JAZZ_ON_THE_SIDE, chosen contains Option.SURE_THING_CAT )
+    then
+        insert( new Recommendation( Instrument.DOUBLE_BASS ) );
+end
+
+rule "Recommend: Tuba"
+    when
+        Answer( question == Question.JAZZ_ON_THE_SIDE, chosen contains Option.JAZZ_IS_NOISE )
+    then
+        insert( new Recommendation( Instrument.TUBA ) );
+end
+
+rule "Recommend: Viola"
+    when
+        Answer( question == Question.BUTT_OF_JOKES, chosen contains Option.LOVE_A_GOOD_LAUGH )
+    then
+        insert( new Recommendation( Instrument.VIOLA ) );
+end
+
+rule "Recommend: Cello"
+    when
+        Answer( question == Question.BUTT_OF_JOKES, chosen contains Option.TERRIBLY_SENSITIVE )
+    then
+        insert( new Recommendation( Instrument.CELLO ) );
+end
+
+rule "Recommend: Oboe"
+    when
+        Answer( question == Question.WANT_A_CHALLENGE, chosen contains Option.REAL_CHALLENGE )
+    then
+        insert( new Recommendation( Instrument.OBOE ) );
+end
+
+rule "Recommend: Bassoon"
+    when
+        Answer( question == Question.WANT_A_CHALLENGE, chosen contains Option.LIKE_A_CHALLENGE )
+    then
+        insert( new Recommendation( Instrument.BASSOON ) );
+end
+
+rule "Recommend: Trumpet"
+    when
+        Answer( question == Question.LOUD_OR_ELEGANT, chosen contains Option.LOUDER )
+    then
+        insert( new Recommendation( Instrument.TRUMPET ) );
+end
+
+rule "Recommend: Flute"
+    when
+        Answer( question == Question.LOUD_OR_ELEGANT, chosen contains Option.ELEGANT_PLEASE )
+    then
+        insert( new Recommendation( Instrument.FLUTE ) );
+end
+
+rule "Recommend: Saxophone"
+    when
+        Answer( question == Question.EIGHTIES_COVER_BAND, chosen contains Option.OWN_SOLO )
+    then
+        insert( new Recommendation( Instrument.SAXOPHONE ) );
+end
+
+rule "Recommend: Clarinet"
+    when
+        Answer( question == Question.EIGHTIES_COVER_BAND, chosen contains Option.DEFINITELY_NOT )
+    then
+        insert( new Recommendation( Instrument.CLARINET ) );
+end

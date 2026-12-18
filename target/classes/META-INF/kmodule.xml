@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kmodule xmlns="http://jboss.org/kie/6.0.0/kmodule">
+    <!-- packages = pakiet zadeklarowany w pliku .drl (i folder, w którym ten plik leży) -->
+    <kbase name="instruments" default="true" packages="com.sample.instruments">
+        <ksession name="ksession-instruments" default="true"/>
+    </kbase>
+</kmodule>
